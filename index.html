@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2C2420">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Machiavelli</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#F4EDE6;--bg2:#EDE4DB;--bg3:#E5DAD0;
+  --card:#FFFCF9;--card-border:#E8DDD4;
+  --brown-deep:#2C2420;--brown-dark:#3D3229;--brown:#8C7B6E;--brown-light:#B0A196;
+  --blue:#7E92A5;--blue-soft:#A3B4C4;--blue-pale:#C5D1DB;
+  --pink:#D4B2AC;--pink-light:#E8D3CE;--pink-pale:#F2E7E3;
+  --gold:#C9A96E;--gold-light:#D4BE92;--gold-dim:rgba(201,169,110,0.15);
+  --text:#2C2420;--text2:#6B5E54;--text3:#9C8E82;
+  --danger:#C07070;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC','PingFang TC',sans-serif;
+  --nav:60px;--header:56px;
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+  --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:var(--sans);background:var(--brown-deep);color:var(--text);
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow:hidden}
+#app{height:100%;position:relative;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden}
+
+/* ══════ Pages ══════ */
+.page{display:none;flex-direction:column;height:100%;padding-bottom:var(--nav)}
+.page.active{display:flex}
+
+/* ══════ Chat Header ══════ */
+.chat-header{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 16px;padding-top:calc(10px + var(--safe-t));
+  background:linear-gradient(135deg,#2C2420 0%,#3D3229 50%,#4A3D33 100%);
+  min-height:var(--header);position:relative;z-index:10;
+  box-shadow:0 2px 12px rgba(44,36,32,0.3);
+}
+.chat-avatar{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:18px;font-weight:700;color:#fff;
+  flex-shrink:0;cursor:pointer;overflow:hidden;
+  border:2px solid rgba(255,255,255,0.15);
+  transition:transform 0.2s;position:relative;
+}
+.chat-avatar:active{transform:scale(0.92)}
+.chat-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.chat-header-info h1{font-family:var(--serif);font-size:17px;font-weight:600;color:#F4EDE6;letter-spacing:0.8px}
+.chat-header-info .sub{font-family:var(--serif);font-size:11px;color:var(--gold-light);font-style:italic;letter-spacing:0.5px}
+.header-actions{margin-left:auto;display:flex;gap:2px}
+.hdr-btn{background:none;border:none;color:rgba(244,237,230,0.6);cursor:pointer;padding:8px;border-radius:50%;transition:all 0.2s}
+.hdr-btn:active{background:rgba(255,255,255,0.08);color:#F4EDE6}
+
+/* ══════ Chat Messages ══════ */
+.chat-body{
+  flex:1;overflow-y:auto;padding:10px 14px 6px;
+  background:var(--bg);background-size:cover;background-position:center;
+  display:flex;flex-direction:column;gap:4px;
+  -webkit-overflow-scrolling:touch;
+}
+.date-sep{text-align:center;padding:10px 0 4px}
+.date-sep span{
+  font-family:var(--serif);font-size:11px;font-weight:500;color:var(--text3);
+  background:var(--bg2);padding:3px 16px;border-radius:12px;letter-spacing:0.3px;
+}
+.msg{display:flex;max-width:78%;animation:msgPop .28s cubic-bezier(.34,1.56,.64,1)}
+.msg.u{align-self:flex-end}.msg.a{align-self:flex-start}
+@keyframes msgPop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+
+.bubble{
+  padding:10px 14px;font-size:14.5px;line-height:1.6;
+  word-break:break-word;white-space:pre-wrap;position:relative;
+}
+.msg.u .bubble{
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue-soft) 100%);
+  color:#fff;border-radius:18px 18px 6px 18px;
+  box-shadow:0 1px 4px rgba(126,146,165,0.25);
+}
+.msg.a .bubble{
+  background:var(--card);color:var(--text);
+  border:1px solid var(--card-border);border-radius:18px 18px 18px 6px;
+  box-shadow:0 1px 6px rgba(60,50,40,0.06);
+}
+.msg-time{font-size:10px;color:var(--text3);margin-top:2px;padding:0 4px}
+.msg.u .msg-time{text-align:right}
+
+.typing-row{display:flex;align-self:flex-start;max-width:78%}
+.typing-dots{
+  display:flex;gap:5px;padding:14px 18px;
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:18px 18px 18px 6px;box-shadow:0 1px 6px rgba(60,50,40,0.06);
+}
+.typing-dots span{
+  width:7px;height:7px;background:var(--brown-light);border-radius:50%;
+  animation:dotPulse 1.3s infinite ease-in-out;
+}
+.typing-dots span:nth-child(2){animation-delay:.15s}
+.typing-dots span:nth-child(3){animation-delay:.3s}
+@keyframes dotPulse{0%,80%,100%{opacity:.3;transform:scale(.85)}40%{opacity:1;transform:scale(1.1)}}
+
+.streaming::after{content:'▎';color:var(--gold);animation:cursorBlink .7s infinite}
+@keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ══════ Chat Input ══════ */
+.chat-input-wrap{
+  display:flex;align-items:flex-end;gap:8px;
+  padding:8px 12px;padding-bottom:calc(8px + var(--safe-b));
+  background:var(--card);border-top:1px solid var(--card-border);
+}
+.chat-input-wrap textarea{
+  flex:1;border:none;border-radius:20px;padding:10px 16px;
+  font-size:15px;font-family:var(--sans);resize:none;max-height:110px;
+  background:var(--bg);color:var(--text);outline:none;line-height:1.45;
+  transition:box-shadow 0.2s;
+}
+.chat-input-wrap textarea:focus{box-shadow:inset 0 0 0 1.5px var(--blue-soft)}
+.chat-input-wrap textarea::placeholder{color:var(--text3)}
+.in-btn{
+  width:38px;height:38px;border:none;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:all 0.2s;
+}
+.in-btn.plus{background:none;color:var(--brown)}
+.in-btn.plus:active{background:var(--bg2)}
+.in-btn.send{background:linear-gradient(135deg,var(--blue),var(--blue-soft));color:#fff;box-shadow:0 2px 8px rgba(126,146,165,0.3)}
+.in-btn.send:active{transform:scale(0.9)}
+
+/* ══════ Attach Menu ══════ */
+.attach-popup{
+  position:absolute;bottom:calc(56px + var(--safe-b));left:12px;
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:0 8px 30px rgba(44,36,32,0.18);border:1px solid var(--card-border);
+  overflow:hidden;z-index:30;min-width:160px;
+  animation:popUp .2s ease-out;
+}
+.attach-popup.hidden{display:none}
+@keyframes popUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.attach-popup button{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:13px 18px;border:none;background:none;
+  font-size:14px;color:var(--text);cursor:pointer;font-family:var(--sans);
+}
+.attach-popup button:active{background:var(--bg)}
+.attach-popup button+button{border-top:1px solid var(--card-border)}
+.attach-popup .ico{font-size:16px;width:22px;text-align:center}
+
+/* ══════ Page Headers ══════ */
+.pg-header{
+  text-align:center;
+  padding:20px 16px 16px;padding-top:calc(20px + var(--safe-t));
+  background:linear-gradient(160deg,#2C2420 0%,#3D3229 40%,#4A3D33 100%);
+  position:relative;overflow:hidden;
+}
+.pg-header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-dim),var(--gold),var(--gold-dim),transparent);
+}
+.pg-header h1{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--gold-light);letter-spacing:2px}
+.pg-header .sub{font-family:var(--serif);font-size:12px;color:var(--blue-soft);font-style:italic;letter-spacing:1px;margin-top:2px}
+
+.pg-body{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+
+/* ══════ Victorian Buttons ══════ */
+.vbtn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 22px;border:1.5px solid var(--brown-light);border-radius:10px;
+  background:var(--card);color:var(--brown-dark);
+  font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:0.3px;
+  cursor:pointer;transition:all 0.2s;margin:5px 3px;
+}
+.vbtn:active{background:var(--brown);color:#fff;border-color:var(--brown)}
+.vbtn.alt{border-color:var(--blue-soft);color:var(--blue)}
+.vbtn.alt:active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.vbtn.red{border-color:var(--danger);color:var(--danger)}
+
+/* ══════ Cards ══════ */
+.card{
+  background:var(--card);border-radius:var(--radius);
+  border:1px solid var(--card-border);padding:18px;margin-bottom:12px;
+  box-shadow:0 1px 4px rgba(60,50,40,0.04);
+}
+.card-label{
+  font-family:var(--serif);font-size:11px;font-weight:600;color:var(--gold);
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;
+}
+.card-title{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--brown-dark);margin-bottom:5px}
+.card-text{font-size:14px;color:var(--text);line-height:1.65}
+.card-foot{display:flex;gap:8px;margin-top:10px}
+.card-foot button{
+  font-size:12px;padding:5px 14px;border:1px solid var(--card-border);border-radius:8px;
+  background:none;color:var(--text2);cursor:pointer;font-family:var(--serif);font-weight:600;
+}
+.card-foot button:active{background:var(--bg)}
+
+/* ══════ Section Title ══════ */
+.sec-title{
+  font-family:var(--serif);font-size:17px;font-weight:700;color:var(--brown-dark);
+  margin-bottom:12px;letter-spacing:0.3px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-title::before{content:'';flex:0 0 3px;height:16px;background:var(--gold);border-radius:2px}
+
+/* ══════ Settings ══════ */
+.s-group{
+  background:var(--card);border-radius:var(--radius);
+  border:1px solid var(--card-border);padding:18px;margin-bottom:12px;
+  box-shadow:0 1px 4px rgba(60,50,40,0.04);
+}
+.s-label{display:block;font-size:12px;color:var(--text3);margin:10px 0 4px;font-family:var(--serif);font-weight:600;letter-spacing:0.3px}
+.s-hint{font-size:12px;color:var(--text3);margin-bottom:8px;line-height:1.5}
+.s-input{
+  width:100%;padding:10px 14px;border:1px solid var(--card-border);border-radius:10px;
+  font-size:14px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.s-input:focus{border-color:var(--blue-soft);box-shadow:0 0 0 3px rgba(126,146,165,0.1)}
+.s-textarea{
+  width:100%;padding:12px 14px;border:1px solid var(--card-border);border-radius:10px;
+  font-size:13px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;
+  resize:vertical;line-height:1.55;transition:border-color 0.2s,box-shadow 0.2s;
+}
+.s-textarea:focus{border-color:var(--blue-soft);box-shadow:0 0 0 3px rgba(126,146,165,0.1)}
+.s-range{width:100%;margin:6px 0;accent-color:var(--gold)}
+
+/* ══════ Anniversary ══════ */
+.ann-card{
+  background:var(--card);border-radius:var(--radius);border:1px solid var(--card-border);
+  padding:14px 16px;margin:8px 0;display:flex;align-items:center;gap:14px;
+  box-shadow:0 1px 4px rgba(60,50,40,0.04);position:relative;
+}
+.ann-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--pink-light),var(--pink-pale));
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.ann-info h3{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--brown-dark)}
+.ann-info p{font-size:11px;color:var(--text3);margin-top:1px;font-family:var(--serif)}
+.ann-days{margin-left:auto;text-align:center;flex-shrink:0}
+.ann-days .n{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--blue)}
+.ann-days .l{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px}
+.ann-del{
+  position:absolute;top:8px;right:10px;background:none;border:none;
+  color:var(--text3);font-size:14px;cursor:pointer;padding:4px;
+}
+
+/* ══════ Period ══════ */
+.period-status{
+  background:linear-gradient(135deg,var(--pink-pale),var(--pink-light));
+  border-radius:var(--radius);padding:18px;margin:10px 0;text-align:center;
+  border:1px solid var(--pink);
+}
+.period-status h3{font-family:var(--serif);font-weight:600;color:var(--brown-dark);margin-bottom:3px}
+.period-status p{font-size:13px;color:var(--text2)}
+.period-item{
+  background:var(--card);border-radius:10px;border:1px solid var(--card-border);
+  padding:11px 16px;margin:5px 0;display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;color:var(--text2);
+}
+
+/* ══════ Memory Intro ══════ */
+.mem-intro{text-align:center;padding:30px 20px}
+.mem-intro p{font-family:var(--serif);font-size:16px;color:var(--text3);font-style:italic;margin-bottom:16px;line-height:1.6}
+
+/* ══════ Bottom Nav ══════ */
+.bnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;height:var(--nav);
+  padding-bottom:var(--safe-b);
+  background:var(--card);border-top:1px solid var(--card-border);
+  display:flex;z-index:100;
+  box-shadow:0 -2px 12px rgba(44,36,32,0.06);
+}
+.bnav button{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:none;background:none;cursor:pointer;color:var(--text3);
+  font-size:10px;font-family:var(--serif);font-weight:600;letter-spacing:0.5px;
+  transition:color 0.2s;padding:4px 0;position:relative;
+}
+.bnav button.on{color:var(--brown-dark)}
+.bnav button.on::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:20px;height:2.5px;background:var(--gold);border-radius:0 0 2px 2px;
+}
+.bnav button svg{width:21px;height:21px}
+.bnav button.on svg{stroke:var(--brown-dark)}
+
+/* ══════ Modal ══════ */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(44,36,32,0.55);backdrop-filter:blur(2px);
+  z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:fadeIn .2s;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{
+  background:var(--card);border-radius:20px;width:100%;max-width:360px;
+  padding:24px;max-height:80vh;overflow-y:auto;
+  box-shadow:0 16px 50px rgba(44,36,32,0.25);
+  animation:modalSlide .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalSlide{from{transform:translateY(16px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.modal-box h2{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--brown-dark);margin-bottom:16px;text-align:center}
+.modal-box input[type=text],.modal-box input[type=date]{
+  width:100%;padding:10px 14px;border:1px solid var(--card-border);border-radius:10px;
+  font-size:14px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;margin-bottom:10px;
+}
+.modal-box textarea{
+  width:100%;padding:10px 14px;border:1px solid var(--card-border);border-radius:10px;
+  font-size:14px;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;
+  resize:vertical;min-height:80px;margin-bottom:10px;
+}
+.modal-btns{display:flex;gap:10px;margin-top:14px}
+.modal-btns button{flex:1}
+
+/* ══════ Scrollbar ══════ */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--brown-light);border-radius:3px}
+
+/* ══════ Avatar upload hidden ══════ */
+.hidden-input{position:absolute;width:0;height:0;overflow:hidden;opacity:0}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ CHAT ═══ -->
+  <div class="page active" id="pg-chat">
+    <header class="chat-header">
+      <div class="chat-avatar" id="avatar-display" onclick="Settings.pickAvatar()" title="更換頭像">M</div>
+      <div class="chat-header-info">
+        <h1>Machiavelli</h1>
+        <div class="sub">London, 1885</div>
+      </div>
+      <div class="header-actions">
+        <button class="hdr-btn" onclick="App.exportChat()" title="匯出"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+      </div>
+    </header>
+    <div class="chat-body" id="chat-body"></div>
+    <div class="chat-input-wrap">
+      <button class="in-btn plus" onclick="App.toggleMenu()" title="更多">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <textarea id="txt" rows="1" placeholder="輸入訊息..." oninput="App.grow(this)"></textarea>
+      <button class="in-btn send" onclick="Chat.send()" title="傳送">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="attach-popup hidden" id="at-menu">
+      <button onclick="App.importChat()"><span class="ico">📥</span>匯入對話</button>
+      <button onclick="App.clearChat()"><span class="ico">🗑️</span>清空對話</button>
+    </div>
+  </div>
+
+  <!-- ═══ MEMORY ═══ -->
+  <div class="page" id="pg-memory">
+    <header class="pg-header"><h1>Memory</h1><div class="sub">記憶頁</div></header>
+    <div class="pg-body" id="mem-body">
+      <div class="mem-intro" id="mem-intro">
+        <p>在這裡記錄你們之間的重要回憶。<br>這些記憶會自動帶入對話，讓他記得。</p>
+        <button class="vbtn" onclick="Memory.add()">+ 新增記憶</button>
+      </div>
+      <div id="mem-list"></div>
+    </div>
+  </div>
+
+  <!-- ═══ CALENDAR ═══ -->
+  <div class="page" id="pg-cal">
+    <header class="pg-header"><h1>Calendar</h1><div class="sub">紀念日與日曆</div></header>
+    <div class="pg-body">
+      <div class="sec-title">Anniversaries</div>
+      <button class="vbtn" onclick="Cal.addAnn()">+ 新增紀念日</button>
+      <div id="ann-list"></div>
+      <div style="height:20px"></div>
+      <div class="sec-title">Period Tracker</div>
+      <div style="text-align:center;padding:6px 0">
+        <button class="vbtn" onclick="Cal.logStart()">記錄開始</button>
+        <button class="vbtn alt" onclick="Cal.logEnd()">記錄結束</button>
+      </div>
+      <div id="period-info"></div>
+      <div id="period-hist"></div>
+    </div>
+  </div>
+
+  <!-- ═══ SETTINGS ═══ -->
+  <div class="page" id="pg-set">
+    <header class="pg-header"><h1>Settings</h1><div class="sub">設定</div></header>
+    <div class="pg-body" id="set-body">
+
+      <div class="s-group">
+        <div class="sec-title">Avatar</div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="chat-avatar" id="avatar-preview" style="width:56px;height:56px;font-size:24px;cursor:pointer;border-width:2.5px" onclick="Settings.pickAvatar()">M</div>
+          <div>
+            <button class="vbtn" onclick="Settings.pickAvatar()">選擇頭像</button>
+            <button class="vbtn red" onclick="Settings.resetAvatar()">還原</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-group">
+        <div class="sec-title">API Configuration</div>
+        <label class="s-label">NVIDIA API Key</label>
+        <input type="password" id="f-key" class="s-input" placeholder="nvapi-..." onchange="Settings.save()">
+        <label class="s-label">API Endpoint</label>
+        <input type="text" id="f-endpoint" class="s-input" value="https://integrate.api.nvidia.com/v1/chat/completions" onchange="Settings.save()">
+        <label class="s-label">Model ID</label>
+        <input type="text" id="f-model" class="s-input" value="deepseek/deepseek-r1" onchange="Settings.save()">
+      </div>
+
+      <div class="s-group">
+        <div class="sec-title">Character System Prompt</div>
+        <p class="s-hint">角色的基礎設定，每次對話都會帶入。</p>
+        <textarea id="f-sys" class="s-textarea" rows="6" onchange="Settings.save()"></textarea>
+      </div>
+
+      <div class="s-group">
+        <div class="sec-title">Jailbreak / NSFW Prompt</div>
+        <p class="s-hint">越獄指令，附加在 system prompt 之後。</p>
+        <textarea id="f-jb" class="s-textarea" rows="5" onchange="Settings.save()"></textarea>
+      </div>
+
+      <div class="s-group">
+        <div class="sec-title">Relationship Context</div>
+        <p class="s-hint">關係設定檔，每次對話開頭帶給 AI。</p>
+        <textarea id="f-rel" class="s-textarea" rows="5" onchange="Settings.save()"></textarea>
+      </div>
+
+      <div class="s-group">
+        <div class="sec-title">Background</div>
+        <p class="s-hint">自訂聊天頁背景圖片。</p>
+        <button class="vbtn" onclick="document.getElementById('bg-file').click()">選擇圖片</button>
+        <button class="vbtn alt" onclick="Settings.resetBg()">還原預設</button>
+      </div>
+
+      <div class="s-group">
+        <div class="sec-title">Notifications & Reminders</div>
+        <button class="vbtn" onclick="Settings.enableNotif()">啟用通知權限</button>
+        <p class="s-hint" style="margin-top:8px">需先授權通知權限，且保持分頁開啟（可在背景）。</p>
+
+        <div style="height:14px"></div>
+        <label class="s-label">每日定時提醒</label>
+        <p class="s-hint">設定一個固定時間，馬基會傳訊息提醒你。</p>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="time" id="f-daily-time" class="s-input" style="flex:1" value="22:00" onchange="Remind.save()">
+          <label style="font-size:13px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" id="f-daily-on" onchange="Remind.save()" style="accent-color:var(--gold);width:16px;height:16px"> 啟用
+          </label>
+        </div>
+        <label class="s-label" style="margin-top:6px">提醒訊息（可自訂）</label>
+        <input type="text" id="f-daily-msg" class="s-input" value="糖糖，今天吃飽了嗎？該休息了。" onchange="Remind.save()">
+
+        <div style="height:14px"></div>
+        <label class="s-label">經期預測提醒</label>
+        <p class="s-hint">根據你的經期紀錄自動預測，提前通知你。</p>
+        <div style="display:flex;align-items:center;gap:10px">
+          <label style="font-size:13px;color:var(--text2)">提前</label>
+          <input type="number" id="f-period-days" class="s-input" style="width:70px" value="3" min="1" max="7" onchange="Remind.save()">
+          <label style="font-size:13px;color:var(--text2)">天通知</label>
+          <label style="font-size:13px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer;margin-left:auto">
+            <input type="checkbox" id="f-period-on" onchange="Remind.save()" style="accent-color:var(--gold);width:16px;height:16px"> 啟用
+          </label>
+        </div>
+
+        <div style="height:14px"></div>
+        <label class="s-label">紀念日提醒</label>
+        <p class="s-hint">紀念日當天提醒你。</p>
+        <label style="font-size:13px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer">
+          <input type="checkbox" id="f-ann-on" onchange="Remind.save()" style="accent-color:var(--gold);width:16px;height:16px"> 啟用紀念日當天通知
+        </label>
+      </div>
+
+      <div class="s-group">
+        <div class="sec-title">Generation Parameters</div>
+        <label class="s-label">Temperature: <span id="temp-v">0.8</span></label>
+        <input type="range" id="f-temp" class="s-range" min="0" max="2" step="0.1" value="0.8" oninput="document.getElementById('temp-v').textContent=this.value;Settings.save()">
+        <label class="s-label">Max Tokens</label>
+        <input type="number" id="f-maxt" class="s-input" value="2048" onchange="Settings.save()">
+      </div>
+
+      <div class="s-group">
+        <div class="sec-title">Data</div>
+        <button class="vbtn" onclick="App.exportChat()">匯出所有資料</button>
+        <button class="vbtn alt" onclick="App.importChat()">匯入資料</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ NAV ═══ -->
+  <nav class="bnav">
+    <button class="on" data-p="chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="pointer-events:none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span style="pointer-events:none">Chat</span>
+    </button>
+    <button data-p="memory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="pointer-events:none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span style="pointer-events:none">Memory</span>
+    </button>
+    <button data-p="cal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="pointer-events:none"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span style="pointer-events:none">Calendar</span>
+    </button>
+    <button data-p="set">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="pointer-events:none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span style="pointer-events:none">Settings</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="import-file" accept=".json" class="hidden-input" onchange="App.doImport(event)">
+<input type="file" id="bg-file" accept="image/*" class="hidden-input" onchange="Settings.setBg(event)">
+<input type="file" id="avatar-file" accept="image/*" class="hidden-input" onchange="Settings.handleAvatar(event)">
+
+<script>
+/* ═══════════════════════════════════════
+   APP CORE
+   ═══════════════════════════════════════ */
+const App={
+  init(){
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+    Settings.load();
+    Chat.load();
+    Memory.load();
+    Cal.load();
+    Settings.applyBg();
+    Settings.applyAvatar();
+    document.getElementById('txt').addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();Chat.send()}
+    });
+    document.addEventListener('click',e=>{
+      const m=document.getElementById('at-menu');
+      if(!m.classList.contains('hidden')&&!e.target.closest('.attach-popup')&&!e.target.closest('.in-btn.plus'))
+        m.classList.add('hidden');
+    });
+    document.querySelector('.bnav').addEventListener('click',e=>{
+      const btn=e.target.closest('button[data-p]');
+      if(btn) App.go(btn.dataset.p);
+    });
+  },
+  go(p){
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+    document.getElementById('pg-'+p).classList.add('active');
+    document.querySelectorAll('.bnav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+    if(p==='chat') Chat.scroll();
+  },
+  grow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px'},
+  toggleMenu(){document.getElementById('at-menu').classList.toggle('hidden')},
+  exportChat(){
+    const d={v:1,date:new Date().toISOString(),
+      messages:JSON.parse(localStorage.getItem('m_msg')||'[]'),
+      memories:JSON.parse(localStorage.getItem('m_mem')||'[]'),
+      anniversaries:JSON.parse(localStorage.getItem('m_ann')||'[]'),
+      periods:JSON.parse(localStorage.getItem('m_per')||'[]'),
+      settings:{sys:localStorage.getItem('m_sys')||'',jb:localStorage.getItem('m_jb')||'',rel:localStorage.getItem('m_rel')||''}
+    };
+    const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='machiavelli-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+    URL.revokeObjectURL(a.href);
+  },
+  importChat(){document.getElementById('at-menu').classList.add('hidden');document.getElementById('import-file').click()},
+  doImport(e){
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      try{
+        const d=JSON.parse(ev.target.result);
+        if(d.messages)localStorage.setItem('m_msg',JSON.stringify(d.messages));
+        if(d.memories)localStorage.setItem('m_mem',JSON.stringify(d.memories));
+        if(d.anniversaries)localStorage.setItem('m_ann',JSON.stringify(d.anniversaries));
+        if(d.periods)localStorage.setItem('m_per',JSON.stringify(d.periods));
+        if(d.settings){
+          if(d.settings.sys)localStorage.setItem('m_sys',d.settings.sys);
+          if(d.settings.jb)localStorage.setItem('m_jb',d.settings.jb);
+          if(d.settings.rel)localStorage.setItem('m_rel',d.settings.rel);
+        }
+        Chat.load();Memory.load();Cal.load();Settings.load();
+        alert('匯入成功！');
+      }catch{alert('匯入失敗，請確認檔案格式。')}
+    };r.readAsText(f);e.target.value='';
+  },
+  clearChat(){
+    document.getElementById('at-menu').classList.add('hidden');
+    if(confirm('確定清空所有對話？此操作無法復原。')){
+      localStorage.setItem('m_msg','[]');Chat.msgs=[];Chat.render();
+    }
+  },
+  modal(html){
+    const o=document.createElement('div');o.className='modal-bg';
+    o.innerHTML='<div class="modal-box">'+html+'</div>';
+    o.addEventListener('click',e=>{if(e.target===o)o.remove()});
+    document.body.appendChild(o);return o;
+  },
+  closeModal(el){const o=el.closest('.modal-bg');if(o)o.remove()},
+  esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
+};
+
+/* ═══════════════════════════════════════
+   CHAT
+   ═══════════════════════════════════════ */
+const Chat={
+  msgs:[],streaming:false,
+  load(){this.msgs=JSON.parse(localStorage.getItem('m_msg')||'[]');this.render()},
+  save(){localStorage.setItem('m_msg',JSON.stringify(this.msgs))},
+  render(){
+    const c=document.getElementById('chat-body');c.innerHTML='';let lastD='';
+    this.msgs.forEach(m=>{
+      const dt=new Date(m.t);
+      const ds=dt.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric'});
+      if(ds!==lastD){lastD=ds;const s=document.createElement('div');s.className='date-sep';s.innerHTML='<span>'+ds+'</span>';c.appendChild(s)}
+      const row=document.createElement('div');row.className='msg '+(m.r==='u'?'u':'a');
+      const ts=dt.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+      row.innerHTML='<div><div class="bubble" '+(m.r==='a'?'id="b-'+m.id+'"':'')+'>'+App.esc(m.c)+'</div><div class="msg-time">'+ts+'</div></div>';
+      c.appendChild(row);
+    });
+    this.scroll();
+  },
+  scroll(){const c=document.getElementById('chat-body');requestAnimationFrame(()=>c.scrollTop=c.scrollHeight)},
+  async send(){
+    if(this.streaming)return;
+    const inp=document.getElementById('txt');const t=inp.value.trim();if(!t)return;
+    inp.value='';inp.style.height='auto';
+    this.msgs.push({id:Date.now(),r:'u',c:t,t:new Date().toISOString()});
+    this.save();this.render();await this.callAPI();
+  },
+  async callAPI(){
+    const key=localStorage.getItem('m_key');
+    if(!key){this.addAI('⚠️ 請先到 Settings 設定 NVIDIA API Key。');return}
+    const endpoint=localStorage.getItem('m_endpoint')||'https://integrate.api.nvidia.com/v1/chat/completions';
+    const model=localStorage.getItem('m_model')||'deepseek/deepseek-r1';
+    const temp=parseFloat(localStorage.getItem('m_temp')||'0.8');
+    const maxt=parseInt(localStorage.getItem('m_maxt')||'2048');
+    const parts=[];
+    const sys=localStorage.getItem('m_sys')||'';if(sys)parts.push(sys);
+    const jb=localStorage.getItem('m_jb')||'';if(jb)parts.push(jb);
+    const rel=localStorage.getItem('m_rel')||'';if(rel)parts.push('【關係與基本設定】\n'+rel);
+    const memCtx=this.memCtx();if(memCtx)parts.push(memCtx);
+    const calCtx=this.calCtx();if(calCtx)parts.push(calCtx);
+    const api=[];
+    if(parts.length)api.push({role:'system',content:parts.join('\n\n---\n\n')});
+    this.msgs.slice(-40).forEach(m=>api.push({role:m.r==='u'?'user':'assistant',content:m.c}));
+    this.showTyping();this.streaming=true;
+    try{
+      const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+        body:JSON.stringify({model,messages:api,temperature:temp,max_tokens:maxt,stream:true})});
+      if(!res.ok){const e=await res.text();throw new Error('API '+res.status+': '+e)}
+      this.removeTyping();
+      const ai={id:Date.now(),r:'a',c:'',t:new Date().toISOString()};
+      this.msgs.push(ai);this.save();this.render();
+      const bub=document.getElementById('b-'+ai.id);if(bub)bub.classList.add('streaming');
+      const reader=res.body.getReader();const dec=new TextDecoder();let buf='';
+      while(true){
+        const{done,value}=await reader.read();if(done)break;
+        buf+=dec.decode(value,{stream:true});
+        const lines=buf.split('\n');buf=lines.pop()||'';
+        for(const ln of lines){
+          const s=ln.trim();if(!s||!s.startsWith('data:'))continue;
+          const d=s.slice(5).trim();if(d==='[DONE]')continue;
+          try{const p=JSON.parse(d);const delta=p.choices?.[0]?.delta?.content;
+            if(delta){ai.c+=delta;if(bub)bub.textContent=ai.c;this.scroll()}
+          }catch{}
+        }
+      }
+      if(bub)bub.classList.remove('streaming');
+      let clean=ai.c.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+      if(clean!==ai.c){ai.c=clean;if(bub)bub.textContent=clean}
+      this.save();this.notif(ai.c);
+    }catch(err){this.removeTyping();this.addAI('⚠️ '+err.message)}
+    this.streaming=false;
+  },
+  memCtx(){
+    const m=JSON.parse(localStorage.getItem('m_mem')||'[]');
+    if(!m.length)return '';
+    return '【記憶頁】\n'+m.map(x=>'- '+x.title+': '+x.content).join('\n');
+  },
+  calCtx(){
+    const p=[];
+    const a=JSON.parse(localStorage.getItem('m_ann')||'[]');
+    if(a.length){const today=new Date();
+      p.push('【紀念日】\n'+a.map(x=>{const d=Math.floor((today-new Date(x.date))/(864e5));return '- '+x.name+': '+x.date+'（第'+d+'天）'}).join('\n'))}
+    const pe=JSON.parse(localStorage.getItem('m_per')||'[]');
+    if(pe.length){const last=pe[pe.length-1];const d=Math.floor((new Date()-new Date(last.start))/(864e5));
+      p.push('【經期】上次開始: '+last.start+'，距今'+d+'天')}
+    return p.join('\n\n');
+  },
+  showTyping(){
+    const c=document.getElementById('chat-body');
+    const r=document.createElement('div');r.className='typing-row';r.id='typing';
+    r.innerHTML='<div class="typing-dots"><span></span><span></span><span></span></div>';
+    c.appendChild(r);this.scroll();
+  },
+  removeTyping(){const e=document.getElementById('typing');if(e)e.remove()},
+  addAI(t){this.msgs.push({id:Date.now(),r:'a',c:t,t:new Date().toISOString()});this.save();this.render()},
+  notif(t){
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    if(document.visibilityState==='visible')return;
+    new Notification('Machiavelli',{body:t.slice(0,80)+(t.length>80?'...':'')});
+  }
+};
+
+/* ═══════════════════════════════════════
+   MEMORY
+   ═══════════════════════════════════════ */
+const Memory={
+  items:[],
+  load(){this.items=JSON.parse(localStorage.getItem('m_mem')||'[]');this.render()},
+  save(){localStorage.setItem('m_mem',JSON.stringify(this.items))},
+  render(){
+    const list=document.getElementById('mem-list');if(!list)return;list.innerHTML='';
+    const intro=document.getElementById('mem-intro');
+    if(this.items.length)intro.querySelector('p').style.display='none';
+    else intro.querySelector('p').style.display='';
+    [...this.items].sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(m=>{
+      const c=document.createElement('div');c.className='card';
+      c.innerHTML='<div class="card-label">'+new Date(m.date).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+'</div>'
+        +'<div class="card-title">'+App.esc(m.title)+'</div>'
+        +'<div class="card-text">'+App.esc(m.content)+'</div>'
+        +'<div class="card-foot"><button onclick="Memory.edit(\''+m.id+'\')">編輯</button><button onclick="Memory.del(\''+m.id+'\')">刪除</button></div>';
+      list.appendChild(c);
+    });
+  },
+  add(){
+    App.modal('<h2>New Memory</h2>'
+      +'<input type="text" id="mi-t" placeholder="標題">'
+      +'<input type="date" id="mi-d" value="'+new Date().toISOString().slice(0,10)+'">'
+      +'<textarea id="mi-c" placeholder="記下這段回憶..."></textarea>'
+      +'<div class="modal-btns"><button class="vbtn alt" onclick="App.closeModal(this)">取消</button><button class="vbtn" onclick="Memory.saveNew(this)">儲存</button></div>');
+  },
+  saveNew(el){
+    const o=el.closest('.modal-bg');
+    const t=o.querySelector('#mi-t').value.trim(),d=o.querySelector('#mi-d').value,c=o.querySelector('#mi-c').value.trim();
+    if(!t)return alert('請輸入標題');
+    this.items.push({id:Date.now()+'',title:t,date:d,content:c});this.save();this.render();o.remove();
+  },
+  edit(id){
+    const m=this.items.find(x=>x.id===id);if(!m)return;
+    App.modal('<h2>Edit Memory</h2>'
+      +'<input type="text" id="mi-t" value="'+App.esc(m.title)+'">'
+      +'<input type="date" id="mi-d" value="'+m.date+'">'
+      +'<textarea id="mi-c">'+App.esc(m.content)+'</textarea>'
+      +'<div class="modal-btns"><button class="vbtn alt" onclick="App.closeModal(this)">取消</button><button class="vbtn" onclick="Memory.saveEdit(\''+id+'\',this)">儲存</button></div>');
+  },
+  saveEdit(id,el){
+    const o=el.closest('.modal-bg');const m=this.items.find(x=>x.id===id);if(!m)return;
+    m.title=o.querySelector('#mi-t').value.trim();m.date=o.querySelector('#mi-d').value;m.content=o.querySelector('#mi-c').value.trim();
+    this.save();this.render();o.remove();
+  },
+  del(id){if(!confirm('刪除這段記憶？'))return;this.items=this.items.filter(x=>x.id!==id);this.save();this.render()}
+};
+
+/* ═══════════════════════════════════════
+   CALENDAR
+   ═══════════════════════════════════════ */
+const Cal={
+  anns:[],pers:[],
+  load(){this.anns=JSON.parse(localStorage.getItem('m_ann')||'[]');this.pers=JSON.parse(localStorage.getItem('m_per')||'[]');this.renderAnn();this.renderPer()},
+  saveA(){localStorage.setItem('m_ann',JSON.stringify(this.anns))},
+  saveP(){localStorage.setItem('m_per',JSON.stringify(this.pers))},
+  renderAnn(){
+    const l=document.getElementById('ann-list');if(!l)return;l.innerHTML='';
+    const today=new Date();today.setHours(0,0,0,0);
+    this.anns.forEach(a=>{
+      const d=new Date(a.date);d.setHours(0,0,0,0);
+      const diff=Math.floor((today-d)/864e5);
+      const c=document.createElement('div');c.className='ann-card';
+      c.innerHTML='<div class="ann-icon">'+(a.emoji||'💕')+'</div>'
+        +'<div class="ann-info"><h3>'+App.esc(a.name)+'</h3><p>'+a.date+'</p></div>'
+        +'<div class="ann-days"><div class="n">'+(diff>=0?diff:Math.abs(diff))+'</div><div class="l">'+(diff>=0?'days':'days until')+'</div></div>'
+        +'<button class="ann-del" onclick="Cal.delAnn(\''+a.id+'\')">✕</button>';
+      l.appendChild(c);
+    });
+  },
+  addAnn(){
+    App.modal('<h2>New Anniversary</h2>'
+      +'<input type="text" id="ai-n" placeholder="紀念日名稱">'
+      +'<input type="date" id="ai-d">'
+      +'<input type="text" id="ai-e" placeholder="Emoji（如 💕 🐱 🐑）">'
+      +'<div class="modal-btns"><button class="vbtn alt" onclick="App.closeModal(this)">取消</button><button class="vbtn" onclick="Cal.saveAnn(this)">儲存</button></div>');
+  },
+  saveAnn(el){
+    const o=el.closest('.modal-bg');
+    const n=o.querySelector('#ai-n').value.trim(),d=o.querySelector('#ai-d').value,e=o.querySelector('#ai-e').value.trim()||'💕';
+    if(!n||!d)return alert('請填入名稱和日期');
+    this.anns.push({id:Date.now()+'',name:n,date:d,emoji:e});this.saveA();this.renderAnn();o.remove();
+  },
+  delAnn(id){if(!confirm('刪除？'))return;this.anns=this.anns.filter(a=>a.id!==id);this.saveA();this.renderAnn()},
+  renderPer(){
+    const info=document.getElementById('period-info'),hist=document.getElementById('period-hist');
+    if(!info||!hist)return;
+    if(!this.pers.length){info.innerHTML='<div class="period-status"><h3>尚無紀錄</h3><p>點擊上方按鈕開始記錄</p></div>';hist.innerHTML='';return}
+    const last=this.pers[this.pers.length-1];const today=new Date();
+    const ds=Math.floor((today-new Date(last.start))/864e5);
+    if(!last.end)info.innerHTML='<div class="period-status"><h3>經期進行中</h3><p>開始於 '+last.start+'，第 '+(ds+1)+' 天</p></div>';
+    else{
+      const avg=this.avgCycle();
+      const est=avg>0?avg-ds:null;
+      info.innerHTML='<div class="period-status"><h3>距上次經期 '+ds+' 天</h3>'
+        +(avg>0?'<p>平均週期 '+avg+' 天・預計 '+(est>0?est+' 天後':'即將到來')+'</p>':'')+'</div>';
+    }
+    const rec=[...this.pers].reverse().slice(0,10);
+    hist.innerHTML='<div class="sec-title" style="margin-top:14px">History</div>';
+    rec.forEach(p=>{
+      const dur=p.end?Math.floor((new Date(p.end)-new Date(p.start))/864e5)+1+'天':'進行中';
+      const d=document.createElement('div');d.className='period-item';
+      d.innerHTML='<span>'+p.start+' → '+(p.end||'...')+'</span><span>'+dur+'</span>';
+      hist.appendChild(d);
+    });
+  },
+  logStart(){
+    const last=this.pers[this.pers.length-1];
+    if(last&&!last.end){alert('目前已有進行中的紀錄，請先記錄結束。');return}
+    this.pers.push({id:Date.now()+'',start:new Date().toISOString().slice(0,10),end:null});
+    this.saveP();this.renderPer();
+  },
+  logEnd(){
+    const last=this.pers[this.pers.length-1];
+    if(!last||last.end){alert('目前沒有進行中的紀錄。');return}
+    last.end=new Date().toISOString().slice(0,10);this.saveP();this.renderPer();
+  },
+  avgCycle(){
+    if(this.pers.length<2)return 0;
+    const s=this.pers.map(p=>new Date(p.start).getTime());
+    let t=0,c=0;
+    for(let i=1;i<s.length;i++){const d=Math.floor((s[i]-s[i-1])/864e5);if(d>15&&d<60){t+=d;c++}}
+    return c?Math.round(t/c):0;
+  }
+};
+
+/* ═══════════════════════════════════════
+   SETTINGS
+   ═══════════════════════════════════════ */
+const Settings={
+  load(){
+    const g=id=>document.getElementById(id);
+    g('f-key').value=localStorage.getItem('m_key')||'';
+    g('f-endpoint').value=localStorage.getItem('m_endpoint')||'https://integrate.api.nvidia.com/v1/chat/completions';
+    g('f-model').value=localStorage.getItem('m_model')||'deepseek/deepseek-r1';
+    g('f-sys').value=localStorage.getItem('m_sys')||'';
+    g('f-jb').value=localStorage.getItem('m_jb')||'';
+    g('f-rel').value=localStorage.getItem('m_rel')||'';
+    const t=localStorage.getItem('m_temp')||'0.8';
+    g('f-temp').value=t;g('temp-v').textContent=t;
+    g('f-maxt').value=localStorage.getItem('m_maxt')||'2048';
+  },
+  save(){
+    const g=id=>document.getElementById(id).value;
+    localStorage.setItem('m_key',g('f-key').trim());
+    localStorage.setItem('m_endpoint',g('f-endpoint').trim());
+    localStorage.setItem('m_model',g('f-model').trim());
+    localStorage.setItem('m_sys',g('f-sys'));
+    localStorage.setItem('m_jb',g('f-jb'));
+    localStorage.setItem('m_rel',g('f-rel'));
+    localStorage.setItem('m_temp',g('f-temp'));
+    localStorage.setItem('m_maxt',g('f-maxt'));
+  },
+  pickAvatar(){document.getElementById('avatar-file').click()},
+  handleAvatar(e){
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{localStorage.setItem('m_avatar',ev.target.result);this.applyAvatar()};
+    r.readAsDataURL(f);e.target.value='';
+  },
+  applyAvatar(){
+    const src=localStorage.getItem('m_avatar');
+    document.querySelectorAll('.chat-avatar').forEach(el=>{
+      if(src){el.innerHTML='<img src="'+src+'" alt="avatar">';el.style.fontSize='0'}
+      else{el.innerHTML='M';el.style.fontSize=''}
+    });
+  },
+  resetAvatar(){localStorage.removeItem('m_avatar');this.applyAvatar()},
+  setBg(e){
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{localStorage.setItem('m_bg',ev.target.result);this.applyBg()};
+    r.readAsDataURL(f);e.target.value='';
+  },
+  applyBg(){
+    const bg=localStorage.getItem('m_bg');
+    const el=document.getElementById('chat-body');
+    if(bg){el.style.backgroundImage='url('+bg+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center'}
+    else el.style.backgroundImage='';
+  },
+  resetBg(){localStorage.removeItem('m_bg');this.applyBg()},
+  async enableNotif(){
+    if(!('Notification' in window)){alert('此瀏覽器不支援通知。');return}
+    const p=await Notification.requestPermission();
+    if(p==='granted')new Notification('Machiavelli',{body:'通知已啟用。App 在背景時會提醒你。'});
+    else alert('通知權限被拒絕，請到瀏覽器設定中開啟。');
+  }
+};
+
+/* ═══════════════════════════════════════
+   REMINDERS
+   ═══════════════════════════════════════ */
+const Remind={
+  timers:[],
+
+  load(){
+    const cfg=JSON.parse(localStorage.getItem('m_remind')||'{}');
+    const g=id=>document.getElementById(id);
+    if(g('f-daily-time'))g('f-daily-time').value=cfg.dailyTime||'22:00';
+    if(g('f-daily-on'))g('f-daily-on').checked=!!cfg.dailyOn;
+    if(g('f-daily-msg'))g('f-daily-msg').value=cfg.dailyMsg||'糖糖，今天吃飽了嗎？該休息了。';
+    if(g('f-period-days'))g('f-period-days').value=cfg.periodDays||3;
+    if(g('f-period-on'))g('f-period-on').checked=!!cfg.periodOn;
+    if(g('f-ann-on'))g('f-ann-on').checked=!!cfg.annOn;
+    this.schedule();
+  },
+
+  save(){
+    const g=id=>document.getElementById(id);
+    const cfg={
+      dailyTime:g('f-daily-time').value,
+      dailyOn:g('f-daily-on').checked,
+      dailyMsg:g('f-daily-msg').value,
+      periodDays:parseInt(g('f-period-days').value)||3,
+      periodOn:g('f-period-on').checked,
+      annOn:g('f-ann-on').checked
+    };
+    localStorage.setItem('m_remind',JSON.stringify(cfg));
+    this.schedule();
+  },
+
+  getCfg(){
+    return JSON.parse(localStorage.getItem('m_remind')||'{}');
+  },
+
+  schedule(){
+    this.timers.forEach(t=>clearTimeout(t));
+    this.timers=[];
+    const cfg=this.getCfg();
+
+    if(cfg.dailyOn&&cfg.dailyTime) this.scheduleDaily(cfg);
+    if(cfg.periodOn) this.schedulePeriod(cfg);
+    if(cfg.annOn) this.scheduleAnniversaries();
+
+    // re-check every 30 min in case app stays open across midnight
+    const recheckTimer=setTimeout(()=>this.schedule(),30*60*1000);
+    this.timers.push(recheckTimer);
+  },
+
+  scheduleDaily(cfg){
+    const [h,m]=(cfg.dailyTime||'22:00').split(':').map(Number);
+    const now=new Date();
+    const target=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0,0);
+    if(target<=now) target.setDate(target.getDate()+1);
+    const ms=target-now;
+    const msg=cfg.dailyMsg||'糖糖，今天吃飽了嗎？該休息了。';
+    const t=setTimeout(()=>{
+      this.fire('Machiavelli',msg);
+      // schedule next day
+      setTimeout(()=>this.schedule(),1000);
+    },ms);
+    this.timers.push(t);
+  },
+
+  schedulePeriod(cfg){
+    const pers=JSON.parse(localStorage.getItem('m_per')||'[]');
+    if(pers.length<2)return;
+    // calculate average cycle
+    const starts=pers.map(p=>new Date(p.start).getTime());
+    let total=0,count=0;
+    for(let i=1;i<starts.length;i++){
+      const d=Math.floor((starts[i]-starts[i-1])/(864e5));
+      if(d>15&&d<60){total+=d;count++}
+    }
+    if(!count)return;
+    const avg=Math.round(total/count);
+    const lastStart=new Date(pers[pers.length-1].start);
+    const nextPredicted=new Date(lastStart.getTime()+avg*864e5);
+    const warnDate=new Date(nextPredicted.getTime()-(cfg.periodDays||3)*864e5);
+    const now=new Date();
+
+    // check if today is within the warning window
+    const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const warnDay=new Date(warnDate.getFullYear(),warnDate.getMonth(),warnDate.getDate());
+
+    if(today>=warnDay&&today<nextPredicted){
+      const daysUntil=Math.ceil((nextPredicted-now)/864e5);
+      // fire at 10:00 today if not yet passed, else fire immediately
+      const fireAt=new Date(now.getFullYear(),now.getMonth(),now.getDate(),10,0,0,0);
+      const ms=fireAt>now?fireAt-now:0;
+      // only fire once per day — check if already fired today
+      const lastFired=localStorage.getItem('m_period_notif_date');
+      const todayStr=today.toISOString().slice(0,10);
+      if(lastFired===todayStr)return;
+      const t=setTimeout(()=>{
+        this.fire('Machiavelli',
+          daysUntil<=1
+            ?'你的經期可能明天就會來了，記得準備好。今天要好好照顧自己。'
+            :'根據紀錄，你的經期大約 '+daysUntil+' 天後會來。提醒你注意身體。'
+        );
+        localStorage.setItem('m_period_notif_date',todayStr);
+      },ms);
+      this.timers.push(t);
+    }
+  },
+
+  scheduleAnniversaries(){
+    const anns=JSON.parse(localStorage.getItem('m_ann')||'[]');
+    if(!anns.length)return;
+    const now=new Date();
+    const todayStr=now.toISOString().slice(0,10);
+    const todayMD=todayStr.slice(5); // MM-DD
+
+    anns.forEach(a=>{
+      const annMD=a.date.slice(5); // MM-DD of anniversary
+      if(annMD===todayMD){
+        const lastFired=localStorage.getItem('m_ann_notif_'+a.id);
+        if(lastFired===todayStr)return;
+        // fire at 09:00 or immediately
+        const fireAt=new Date(now.getFullYear(),now.getMonth(),now.getDate(),9,0,0,0);
+        const ms=fireAt>now?fireAt-now:0;
+        const t=setTimeout(()=>{
+          const d0=new Date(a.date);
+          const years=now.getFullYear()-d0.getFullYear();
+          this.fire('Machiavelli',
+            '今天是「'+a.name+'」'+(years>0?'的第 '+years+' 週年':'')+'。'+(a.emoji||'💕')
+          );
+          localStorage.setItem('m_ann_notif_'+a.id,todayStr);
+        },ms);
+        this.timers.push(t);
+      }
+    });
+  },
+
+  fire(title,body){
+    if(!('Notification' in window))return;
+    if(Notification.permission!=='granted'){
+      Notification.requestPermission().then(p=>{
+        if(p==='granted')new Notification(title,{body});
+      });
+      return;
+    }
+    new Notification(title,{body});
+  }
+};
+
+document.addEventListener('DOMContentLoaded',()=>{App.init();Remind.load()});
+</script>
+</body>
+</html>
