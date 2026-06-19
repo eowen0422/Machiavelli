@@ -416,6 +416,9 @@ html,body{height:100%;font-family:var(--sans);background:var(--brown-deep);color
         <input type="text" id="f-endpoint" class="s-input" value="https://integrate.api.nvidia.com/v1/chat/completions" onchange="Settings.save()">
         <label class="s-label">Model ID</label>
         <input type="text" id="f-model" class="s-input" value="deepseek/deepseek-r1" onchange="Settings.save()">
+        <label class="s-label">CORS Proxy (GitHub Pages 必填)</label>
+        <input type="text" id="f-proxy" class="s-input" placeholder="https://corsproxy.io/?" onchange="Settings.save()">
+        <p class="s-hint">從 GitHub Pages 呼叫 API 會被 CORS 阻擋。填入 proxy 前綴即可，例如 https://corsproxy.io/?</p>
       </div>
 
       <div class="s-group">
@@ -634,6 +637,7 @@ const Chat={
     const key=localStorage.getItem('m_key');
     if(!key){this.addAI('⚠️ 請先到 Settings 設定 NVIDIA API Key。');return}
     const endpoint=localStorage.getItem('m_endpoint')||'https://integrate.api.nvidia.com/v1/chat/completions';
+    const proxy=localStorage.getItem('m_proxy')||'';
     const model=localStorage.getItem('m_model')||'deepseek/deepseek-r1';
     const temp=parseFloat(localStorage.getItem('m_temp')||'0.8');
     const maxt=parseInt(localStorage.getItem('m_maxt')||'2048');
@@ -648,7 +652,8 @@ const Chat={
     this.msgs.slice(-40).forEach(m=>api.push({role:m.r==='u'?'user':'assistant',content:m.c}));
     this.showTyping();this.streaming=true;
     try{
-      const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      const url=proxy?(proxy+endpoint):endpoint;
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
         body:JSON.stringify({model,messages:api,temperature:temp,max_tokens:maxt,stream:true})});
       if(!res.ok){const e=await res.text();throw new Error('API '+res.status+': '+e)}
       this.removeTyping();
@@ -842,6 +847,7 @@ const Settings={
     g('f-key').value=localStorage.getItem('m_key')||'';
     g('f-endpoint').value=localStorage.getItem('m_endpoint')||'https://integrate.api.nvidia.com/v1/chat/completions';
     g('f-model').value=localStorage.getItem('m_model')||'deepseek/deepseek-r1';
+    g('f-proxy').value=localStorage.getItem('m_proxy')||'';
     g('f-sys').value=localStorage.getItem('m_sys')||'';
     g('f-jb').value=localStorage.getItem('m_jb')||'';
     g('f-rel').value=localStorage.getItem('m_rel')||'';
@@ -854,6 +860,7 @@ const Settings={
     localStorage.setItem('m_key',g('f-key').trim());
     localStorage.setItem('m_endpoint',g('f-endpoint').trim());
     localStorage.setItem('m_model',g('f-model').trim());
+    localStorage.setItem('m_proxy',g('f-proxy').trim());
     localStorage.setItem('m_sys',g('f-sys'));
     localStorage.setItem('m_jb',g('f-jb'));
     localStorage.setItem('m_rel',g('f-rel'));
